@@ -1,0 +1,27 @@
+# Local n8n with the workflow, plus a local ntfy server for trying it out.
+#   docker compose up -d   -> n8n on http://127.0.0.1:5678, ntfy on http://127.0.0.1:8090
+services:
+  n8n:
+    image: n8nio/n8n:3.5.5
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Budapest
+      TZ: Europe/Budapest
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_SECURE_COOKIE: "false"   # plain http on localhost only
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflow:/workflow:ro
+    restart: unless-stopped
+
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    command: serve
+    ports:
+      - "127.0.0.1:8090:80"
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
