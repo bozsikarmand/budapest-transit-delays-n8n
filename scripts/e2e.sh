@@ -14,6 +14,8 @@ KFG_CONFIG="{\"thresholdSec\":1,\"routes\":${ROUTES},\"ntfyUrl\":\"http://ntfy\"
 
 dc up -d --quiet-pull
 for i in $(seq 60); do curl -fs http://127.0.0.1:5678/healthz >/dev/null && break; sleep 2; done
+# /healthz answers while migrations still run; wait for readiness before touching the database.
+for i in $(seq 90); do curl -fs http://127.0.0.1:5678/healthz/readiness >/dev/null && break; sleep 2; done
 
 # Owner account (import needs one); the password only lives in this shell.
 PW="E2e-$(head -c 12 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')9a"
@@ -27,7 +29,7 @@ done
 dc exec -T n8n n8n import:workflow --input=/workflow/.e2e.json
 dc exec -T n8n n8n publish:workflow --id=kfgDelayAlerts01
 dc restart n8n >/dev/null
-for i in $(seq 60); do curl -fs http://127.0.0.1:5678/healthz >/dev/null && break; sleep 2; done
+for i in $(seq 60); do curl -fs http://127.0.0.1:5678/healthz/readiness >/dev/null && break; sleep 2; done
 
 echo "Waiting for 4 scheduled runs..."
 sleep 250

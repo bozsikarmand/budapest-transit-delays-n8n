@@ -42,7 +42,7 @@ Minden eseményről egyszer szól. Ha egy vonal tartósan késik, nem ismétli a
 3. **Kipróbálás:** kattints a **Run now** gombra. Alacsony küszöbbel néhány másodpercen belül megjön az értesítés.
 4. **Publikálás:** publikáld a workflow-t. Ezután 5 percenként fut.
 
-**Helyi kipróbálás saját ntfy-jal:** a `docker compose up -d` elindítja az n8n-t a http://127.0.0.1:5678, az ntfy-t a http://127.0.0.1:8090 címen. A Config node-ban ilyenkor `"ntfyUrl": "http://ntfy"` legyen.
+**Helyi kipróbálás saját ntfy-jal:** a `docker compose up -d` elindítja az n8n-t a http://127.0.0.1:5678, az ntfy-t a http://127.0.0.1:8090 címen. A Config node-ban ilyenkor `"ntfyUrl": "http://ntfy"` legyen. Az első megnyitáskor az n8n tulajdonosi fiók létrehozását kéri. Utána a workflow importálható a szerkesztőben (⋯ → Import from File → `workflow/kesesfigyelo-alerts.json`) vagy parancssorból: `docker compose exec n8n n8n import:workflow --input=/workflow/kesesfigyelo-alerts.json`.
 
 ## Működés
 

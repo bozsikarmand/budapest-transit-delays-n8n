@@ -42,7 +42,7 @@ Each event is sent once. A route that stays late does not repeat the alert, and 
 3. **Try it:** click **Run now**. With a low threshold you get a notification within seconds.
 4. **Publish:** publish the workflow. It then runs every 5 minutes.
 
-**Local trial with a private ntfy:** `docker compose up -d` starts n8n on http://127.0.0.1:5678 and ntfy on http://127.0.0.1:8090. In the Config node, use `"ntfyUrl": "http://ntfy"`.
+**Local trial with a private ntfy:** `docker compose up -d` starts n8n on http://127.0.0.1:5678 and ntfy on http://127.0.0.1:8090. In the Config node, use `"ntfyUrl": "http://ntfy"`. On first visit n8n asks you to create an owner account. Then import the workflow in the editor (⋯ → Import from File → `workflow/kesesfigyelo-alerts.json`) or from the command line: `docker compose exec n8n n8n import:workflow --input=/workflow/kesesfigyelo-alerts.json`.
 
 ## How it works
 
