@@ -95,7 +95,7 @@ connections["Run now"] = { main: [[{ node: "Config", type: "main", index: 0 }]] 
 
 const workflow = {
     id: "kfgDelayAlerts01",
-    name: "Késésfigyelő: delay alerts",
+    name: "Budapest Transit Delays: delay alerts",
     nodes,
     connections,
     settings: { executionOrder: "v1", saveDataSuccessExecution: "none" },

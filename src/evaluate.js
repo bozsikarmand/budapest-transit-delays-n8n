@@ -1,4 +1,4 @@
-// Decision logic of the Késésfigyelő alert workflow. Pure function: the n8n
+// Decision logic of the Budapest Transit Delays alert workflow. Pure function: the n8n
 // Code node passes in the API responses and the stored state, and gets back
 // the notifications to send and the new state. scripts/build.mjs embeds this
 // file in the workflow; tests/evaluate.test.mjs tests it directly.

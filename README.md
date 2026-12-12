@@ -1,8 +1,8 @@
-# Késésfigyelő delay alerts for n8n
+# Budapest Transit Delays alerts for n8n
 
 [Magyar változat](README.hu.md)
 
-An [n8n](https://n8n.io) workflow that watches chosen Budapest transit routes and sends a push notification when they run late. It also forwards BKK service notices about those routes. The data comes from the public API of [Késésfigyelő](https://kesesfigyelo.armands.dev), which records the delay of every route minute by minute. Notifications go to [ntfy](https://ntfy.sh): a phone app, a browser tab or your own server.
+An [n8n](https://n8n.io) workflow that watches chosen Budapest transit routes and sends a push notification when they run late. It also forwards BKK service notices about those routes. The data comes from the public API of [Budapest Transit Delays](https://kesesfigyelo.armands.dev), which records the delay of every route minute by minute. Notifications go to [ntfy](https://ntfy.sh): a phone app, a browser tab or your own server.
 
 ![The workflow in the n8n editor](docs/workflow.png)
 
