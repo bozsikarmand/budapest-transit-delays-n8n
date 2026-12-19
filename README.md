@@ -37,7 +37,7 @@ Each event is sent once. A route that stays late does not repeat the alert, and 
    }
    ```
 
-   - **`routes`:** short route names as shown on the vehicles (`4`, `M3`, `100E`).
+   - **`routes`:** short route names as shown on the vehicles (`4`, `M3`, `100E`). If a replacement bus carries the same name, both are watched and the later one counts.
    - **`ntfyTopic`:** on the public ntfy.sh server, anyone who knows the topic name can read the topic, so make it long and random. Subscribe to it in the ntfy app.
 3. **Try it:** click **Run now**. With a low threshold you get a notification within seconds.
 4. **Publish:** publish the workflow. It then runs every 5 minutes.
@@ -68,7 +68,7 @@ node scripts/build.mjs        # after changing src/ or the workflow layout
 ./scripts/e2e.sh              # about 5 minutes; needs Docker and network access
 ```
 
-- **End-to-end test:** builds the workflow with a 1-minute schedule and a 1-second threshold, then starts n8n and ntfy in a separate Compose project. It publishes the workflow, waits for four scheduled runs and checks that every notification arrived exactly once, which also shows that the state is kept between runs.
+- **End-to-end test:** builds the workflow with a 1-minute schedule, a 1-second threshold and the routes that are late at that moment, then starts n8n and ntfy in a separate Compose project. It publishes the workflow, waits for four scheduled runs and checks that every notification arrived exactly once, which also shows that the state is kept between runs.
 - **CI:** runs the unit tests and checks that the committed workflow file matches the build.
 
 ## Licence

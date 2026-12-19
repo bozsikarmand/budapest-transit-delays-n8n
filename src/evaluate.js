@@ -73,18 +73,20 @@ function evaluate({ config, routes, lines, alerts, state, now }) {
     const next = { routes: { ...(prev.routes || {}) }, seenAlerts: [...(prev.seenAlerts || [])] };
     const out = [];
 
-    // short name -> route_id, using the API's route list
-    const idOf = {};
-    for (const [id, r] of Object.entries(routes || {})) idOf[String(r.short).toUpperCase()] = id;
+    // short name -> route_ids, using the API's route list. A name can have several
+    // ids: a replacement bus carries the name of the tram it replaces.
+    const idsOf = {};
+    for (const [id, r] of Object.entries(routes || {})) (idsOf[String(r.short).toUpperCase()] ||= []).push(id);
     const byId = {};
     for (const l of lines || []) if (l && l.route) byId[l.route] = l;
 
     for (const short of cfg.routes) {
         const key = String(short).toUpperCase();
-        const id = idOf[key];
-        if (!id || !byId[id]) continue;
-        const w = windowMedian(byId[id].minutes, nowMin, cfg);
-        if (w.status !== "ok") continue;  // no fresh data: keep the previous state
+        const medians = (idsOf[key] || []).filter((id) => byId[id])
+            .map((id) => windowMedian(byId[id].minutes, nowMin, cfg))
+            .filter((x) => x.status === "ok").map((x) => x.median);
+        if (!medians.length) continue;  // no fresh data: keep the previous state
+        const w = { median: Math.max(...medians) };  // the later one counts
         const was = next.routes[key] || { late: false };
         if (!was.late && w.median >= cfg.thresholdSec) {
             const [title, message] = t.late(short, w.median);
@@ -102,7 +104,7 @@ function evaluate({ config, routes, lines, alerts, state, now }) {
     // BKK notices that touch a watched route, each once. The first run only
     // records the notices already out, so installing the workflow does not
     // replay the whole day's notices.
-    const watchedIds = new Set(cfg.routes.map((s) => idOf[String(s).toUpperCase()]).filter(Boolean));
+    const watchedIds = new Set(cfg.routes.flatMap((s) => idsOf[String(s).toUpperCase()] || []));
     const seen = new Set(next.seenAlerts);
     for (const a of alerts || []) {
         if (!a || !a.header) continue;
@@ -113,7 +115,7 @@ function evaluate({ config, routes, lines, alerts, state, now }) {
         seen.add(k);
         next.seenAlerts.push(k);
         if (!prev.initialised) continue;
-        const names = ids.map((id) => (routes[id] && routes[id].short) || id).join(", ");
+        const names = [...new Set(ids.map((id) => (routes[id] && routes[id].short) || id))].join(", ");
         const [title] = t.alert(names);
         out.push({ kind: "alert", route: names, title, message: a.header, tags: ["information_source"], priority: 3 });
     }

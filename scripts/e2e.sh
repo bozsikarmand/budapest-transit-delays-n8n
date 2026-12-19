@@ -8,7 +8,15 @@ cd "$(dirname "$0")/.."
 dc() { docker compose -p kfg-e2e "$@"; }
 trap 'dc down -v >/dev/null 2>&1; rm -f workflow/.e2e.json' EXIT
 TOPIC="kfg-e2e-$(date +%s)"
-ROUTES='["4","6","7","M3","M4"]'
+# The routes that are late right now, so the test also works at night.
+ROUTES=$(node -e '
+const get = async (p) => (await fetch("https://kesesfigyelo.armands.dev/api/" + p)).json();
+(async () => {
+  const [routes, o] = await Promise.all([get("routes"), get("overview")]);
+  const names = o.top_kesettek.map((t) => routes[t.route]?.short).filter(Boolean);
+  if (!names.length) throw new Error("no late route in /api/overview");
+  console.log(JSON.stringify([...new Set(names)].slice(0, 5)));
+})().catch((e) => { console.error(e.message); process.exit(1); });')
 KFG_CONFIG="{\"thresholdSec\":1,\"routes\":${ROUTES},\"ntfyUrl\":\"http://ntfy\",\"ntfyTopic\":\"${TOPIC}\"}" \
   node scripts/build.mjs --interval-minutes 1 --out workflow/.e2e.json
 
@@ -33,7 +41,7 @@ for i in $(seq 60); do curl -fs http://127.0.0.1:5678/healthz/readiness >/dev/nu
 
 echo "Waiting for 4 scheduled runs..."
 sleep 250
-msgs=$(curl -fs "http://127.0.0.1:8090/${TOPIC}/json?poll=1" || true)
+msgs=$(curl -fs "http://127.0.0.1:${NTFY_PORT:-8090}/${TOPIC}/json?poll=1" || true)
 n=$(printf '%s\n' "$msgs" | grep -c '"event":"message"' || true)
 titles=$(printf '%s\n' "$msgs" | grep -o '"title":"[^"]*"' || true)
 dup=$(printf '%s\n' "$titles" | sed '/^$/d' | sort | uniq -d | wc -l)

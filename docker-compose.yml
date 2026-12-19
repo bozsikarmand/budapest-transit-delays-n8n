@@ -20,7 +20,7 @@ services:
     image: binwiederhier/ntfy:latest
     command: serve
     ports:
-      - "127.0.0.1:8090:80"
+      - "127.0.0.1:${NTFY_PORT:-8090}:80"
     restart: unless-stopped
 
 volumes:

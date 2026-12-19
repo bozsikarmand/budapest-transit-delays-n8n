@@ -20,15 +20,15 @@ const CONFIG = {
 
 const cfg = (key) => `$('Config').first().json.${key}`;
 
-const watchedLines = `// One item per watched route, with its route_id from /api/routes.
+const watchedLines = `// One item per route_id of each watched route, from /api/routes. A name can have
+// several ids: a replacement bus carries the name of the tram it replaces.
 const cfg = $('Config').first().json;
 const routes = $('Routes').first().json;
-const idOf = {};
-for (const [id, r] of Object.entries(routes)) idOf[String(r.short).toUpperCase()] = id;
+const idsOf = {};
+for (const [id, r] of Object.entries(routes)) (idsOf[String(r.short).toUpperCase()] ||= []).push(id);
 const items = [];
 for (const short of cfg.routes) {
-  const id = idOf[String(short).toUpperCase()];
-  if (id) items.push({ json: { short, route_id: id } });
+  for (const id of idsOf[String(short).toUpperCase()] || []) items.push({ json: { short, route_id: id } });
 }
 if (!items.length) {
   throw new Error('None of Config.routes is a known route: ' + JSON.stringify(cfg.routes));

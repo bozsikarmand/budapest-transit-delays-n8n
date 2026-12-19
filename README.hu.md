@@ -37,7 +37,7 @@ Minden eseményről egyszer szól. Ha egy vonal tartósan késik, nem ismétli a
    }
    ```
 
-   - **`routes`:** a vonalak rövid neve, ahogy a járműveken szerepel (`4`, `M3`, `100E`).
+   - **`routes`:** a vonalak rövid neve, ahogy a járműveken szerepel (`4`, `M3`, `100E`). Ha egy pótlójárat ugyanazt a nevet viseli, mindkettőt figyeli, és a nagyobb késés számít.
    - **`ntfyTopic`:** a nyilvános ntfy.sh szerveren bárki olvashatja a topicot, aki ismeri a nevét, ezért legyen hosszú és véletlenszerű. Az ntfy appban iratkozz fel rá.
 3. **Kipróbálás:** kattints a **Run now** gombra. Alacsony küszöbbel néhány másodpercen belül megjön az értesítés.
 4. **Publikálás:** publikáld a workflow-t. Ezután 5 percenként fut.
@@ -68,7 +68,7 @@ node scripts/build.mjs        # az src/ vagy a workflow felépítésének válto
 ./scripts/e2e.sh              # kb. 5 perc; Docker és hálózat kell hozzá
 ```
 
-- **End-to-end teszt:** 1 perces ütemezéssel és 1 másodperces küszöbbel építi meg a workflow-t, majd külön Compose-projektben elindítja az n8n-t és az ntfy-t. Publikálja a workflow-t, kivár négy ütemezett futást, és ellenőrzi, hogy minden értesítés pontosan egyszer érkezett meg. Ez azt is igazolja, hogy az állapot megmarad a futások között.
+- **End-to-end teszt:** 1 perces ütemezéssel, 1 másodperces küszöbbel és az éppen késő vonalakkal építi meg a workflow-t, majd külön Compose-projektben elindítja az n8n-t és az ntfy-t. Publikálja a workflow-t, kivár négy ütemezett futást, és ellenőrzi, hogy minden értesítés pontosan egyszer érkezett meg. Ez azt is igazolja, hogy az állapot megmarad a futások között.
 - **CI:** lefuttatja az egységteszteket, és ellenőrzi, hogy a commitolt workflow-fájl egyezik-e a builddel.
 
 ## Licenc

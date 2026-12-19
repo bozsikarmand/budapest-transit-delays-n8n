@@ -66,6 +66,21 @@ test("unknown or unwatched routes are ignored; names are case-insensitive", () =
     assert.equal(r.notifications[0].route, "m3");
 });
 
+test("a replacement bus with the tram's name does not hide the tram", () => {
+    const routes = { ...ROUTES, VP06: { short: "6" } };
+    const lines = [line("3060", [300, 300, 300]), line("VP06", [null, null, null])];
+    const go = (ls, state, alerts = []) =>
+        evaluate({ config: { routes: ["6"] }, routes, lines: ls, alerts, state, now: NOW });
+    const late = go(lines, undefined);
+    assert.deepEqual(late.notifications.map((n) => [n.kind, n.delaySec]), [["late", 300]]);
+    // both run: the later one counts, in either order
+    const both = [line("VP06", [400, 400, 400]), line("3060", [10, 10, 10])];
+    assert.equal(go(both, undefined).notifications[0].delaySec, 400);
+    // a notice on both ids names the route once
+    const notice = [{ day: "2026-12-09", header: "Works", routes: ["3060", "VP06"] }];
+    assert.equal(go(lines, late.state, notice).notifications[0].route, "6");
+});
+
 test("short delays are given in seconds", () => {
     const r = run([line("3040", [60, 70, 80])], undefined, { thresholdSec: 60 });
     assert.equal(r.notifications[0].title, "4: kb. 70 mp késés");
